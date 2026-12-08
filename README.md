@@ -27,7 +27,7 @@ npm run preview
 | [src/config/tracks.js](src/config/tracks.js) | Curated playlist of other artists. Each entry takes `{ id, title, artist, cover, audio }`. Start with a unique ID and add cover and audio paths after obtaining permission to publish the files. |
 | [public/art](public/art) | Local artwork, including the static fallback rendered from the Three.js sculpture. |
 
-Put authorized track files and artwork under `public/media/`, then use paths such as `media/cover.webp` and `media/track.ogg`. Paths resolve relative to the deployed site. The playlist starts empty. With multiple tracks, a rightward drag or swipe selects the next track and a leftward gesture selects the previous one. Focus the player and use the arrow keys for the same controls.
+Put authorized track files and artwork under `public/media/`, then use paths such as `media/cover.webp` and `media/track.ogg`. Paths resolve relative to the deployed site. With multiple tracks, a rightward drag or swipe selects the next track and a leftward gesture selects the previous one. Focus the player and use the arrow keys for the same controls.
 
 ## GitHub Pages
 
