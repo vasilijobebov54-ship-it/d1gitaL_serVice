@@ -23,17 +23,11 @@
           <span aria-hidden="true">/</span>
           <button type="button" lang="ru" data-lang="ru" aria-label="Русский">RU</button>
         </div>
-        <button type="button" class="menu-button" aria-expanded="false" aria-controls="navigation" data-label="openMenu">
-          <span></span><span></span>
-        </button>
       </div>
     </div>
-    <div class="page-progress" aria-hidden="true"></div>
   </header>
 
-  <nav class="section-rail" data-label="sectionNavigation"></nav>
-
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero" id="hero" aria-labelledby="wordmark">
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="shell hero-stage">
@@ -42,20 +36,20 @@
           <h1 id="wordmark" data-brand></h1>
           <p class="signature" data-text="signature"></p>
         </div>
-        <div class="sculpture" aria-hidden="true">
-          <div class="sculpture-guides"><span>+</span><span>+</span><span>+</span><span>+</span></div>
+        <div class="sculpture" role="group" data-label="sculpture">
+          <div class="sculpture-guides" aria-hidden="true"><span>+</span><span>+</span><span>+</span><span>+</span></div>
           <picture class="sculpture-fallback"><img src="./art/chrome.webp" alt="" width="720" height="720" fetchpriority="high"></picture>
-          <div class="sculpture-canvas"></div>
+          <div class="sculpture-canvas" aria-hidden="true"></div>
+          <p class="sculpture-hint" id="sculpture-hint" data-text="sculptureHint" hidden></p>
         </div>
-        <a class="scroll-link" href="#identity"><span class="scroll-arrow" aria-hidden="true">↓</span><span data-text="scroll"></span></a>
       </div>
     </section>
 
-    <section class="section shell" id="identity" aria-labelledby="identity-title">
-      <div class="section-heading reveal">
+    <section class="section shell" id="identity" aria-labelledby="identity-title" hidden>
+      <div class="section-heading">
         <h2 id="identity-title" data-text="identityTitle"></h2>
       </div>
-      <div class="identity-card reveal">
+      <div class="identity-card">
         <span class="eyebrow" data-text="personality"></span>
         <strong id="personality-type"></strong>
         <div class="identity-card-mark" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -64,11 +58,11 @@
       <blockquote class="identity-note" id="latin-quote" hidden></blockquote>
     </section>
 
-    <section class="section shell" id="interests" aria-labelledby="interests-title">
-      <div class="section-heading reveal">
+    <section class="section shell" id="interests" aria-labelledby="interests-title" hidden>
+      <div class="section-heading">
         <h2 id="interests-title" data-text="interestsTitle"></h2>
       </div>
-      <div class="interest-grid reveal">
+      <div class="interest-grid">
         <article class="interest-card sound-card">
           <img src="./art/signal.webp" loading="lazy" decoding="async" alt="" width="840" height="640">
           <div class="interest-copy"><h3 data-text="music"></h3><p data-text="musicInterest"></p></div>
@@ -84,15 +78,15 @@
       </div>
     </section>
 
-    <section class="section shell music-section" id="music" aria-labelledby="music-title">
+    <section class="section shell music-section" id="music" aria-labelledby="music-title" hidden>
       <div class="music-layout">
-        <div class="section-heading reveal">
+        <div class="section-heading">
           <h2 id="music-title" data-text="musicTitle"></h2>
           <p class="section-description" data-text="curated"></p>
           <a class="text-link" id="own-music" hidden><span data-text="ownMusic"></span><span aria-hidden="true">↗</span></a>
           <p class="text-link muted" id="own-music-empty"><span data-text="ownMusic"></span><span data-text="unavailable"></span></p>
         </div>
-        <div class="player reveal" role="group" data-label="player" aria-describedby="gesture-hint">
+        <div class="player" role="group" data-label="player" aria-describedby="gesture-hint">
           <div class="record-stage">
             <div class="record-slot">
               <div class="record-disc" aria-hidden="true">
@@ -118,14 +112,14 @@
       </div>
     </section>
 
-    <section class="section shell connections" id="connections" aria-labelledby="connections-title">
-      <div class="section-heading reveal">
+    <section class="section shell connections" id="connections" aria-labelledby="connections-title" hidden>
+      <div class="section-heading">
         <h2 id="connections-title" data-text="connectionsTitle"></h2>
       </div>
-      <div class="connections-panel reveal">
+      <div class="connections-panel">
         <ul class="socials"></ul>
         <p class="closing-line" hidden></p>
-        <a class="back-top" href="#hero"><span data-text="backTop"></span><span aria-hidden="true">↑</span></a>
+        <a class="back-top" href="#hero"><span data-text="backTop"></span><span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
@@ -145,7 +139,6 @@
       </form>
     </div>
   </dialog>
-  <div class="cursor" aria-hidden="true"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

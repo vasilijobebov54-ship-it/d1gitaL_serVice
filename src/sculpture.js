@@ -89,7 +89,8 @@ export function mountSculpture(container, reducedMotion) {
   renderer.toneMappingExposure = 1.20;
 
   const scene = new THREE.Scene();
-  scene.environment = makeStudio(renderer).texture;
+  let environment = makeStudio(renderer);
+  scene.environment = environment.texture;
   scene.environmentRotation.y = 0.17;
 
   const geometry = buildSurface(compact);
@@ -101,7 +102,6 @@ export function mountSculpture(container, reducedMotion) {
     clearcoatRoughness: 0.12,
   });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.rotation.set(0.38, -0.46, -0.37);
   scene.add(mesh);
 
   const edgeLight = new THREE.DirectionalLight(0x62bbff, 2.4);
@@ -114,43 +114,63 @@ export function mountSculpture(container, reducedMotion) {
   const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 30);
   camera.position.z = 7.7;
   const stage = container.closest('.sculpture');
+  const hint = stage.querySelector('.sculpture-hint');
   container.append(canvas);
 
   let inView = false;
   let contextLost = false;
   let frame = 0;
   let lastTime = 0;
-  let spin = 0;
-  let pointerX = 0;
-  let pointerY = 0;
+  let yaw = -0.46;
+  let pitch = 0.38;
+  let drag;
+  let manuallyRotated = false;
 
-  function draw() {
-    renderer.render(scene, camera);
-    stage.classList.add('rendered');
+  function setAvailable(available) {
+    hint.hidden = !available;
+    stage.classList.toggle('rendered', available);
+    if (available) {
+      stage.tabIndex = 0;
+      stage.setAttribute('aria-describedby', hint.id);
+    } else {
+      stage.removeAttribute('tabindex');
+      stage.removeAttribute('aria-describedby');
+    }
   }
 
-  function tick(time) {
+  function draw() {
+    mesh.rotation.set(pitch, yaw, -0.37, 'YXZ');
+    renderer.render(scene, camera);
+  }
+
+  function isVisible() {
+    return inView && !document.hidden && !contextLost;
+  }
+
+  function canIdle() {
+    return isVisible() && !reducedMotion.matches && !manuallyRotated && !drag;
+  }
+
+  function requestRender() {
+    if (!frame && isVisible()) frame = requestAnimationFrame(renderFrame);
+  }
+
+  function renderFrame(time) {
     frame = 0;
-    const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
-    lastTime = time;
-    spin += delta * 0.16;
-    const easing = 1 - Math.exp(-delta * 3);
-    mesh.rotation.x += (0.38 + pointerY * 0.18 - mesh.rotation.x) * easing;
-    mesh.rotation.y = -0.46 + spin;
-    mesh.rotation.z += (-0.37 + pointerX * 0.13 - mesh.rotation.z) * easing;
-    mesh.position.x += (pointerX * 0.15 - mesh.position.x) * easing;
+    if (!isVisible()) return;
+    if (canIdle()) {
+      if (lastTime) yaw += Math.min((time - lastTime) / 1000, 0.05) * 0.16;
+      lastTime = time;
+      requestRender();
+    }
     draw();
-    sync();
   }
 
   function sync() {
-    const animate = inView && !document.hidden && !reducedMotion.matches && !contextLost;
-    if (animate && !frame) frame = requestAnimationFrame(tick);
-    if (!animate) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      lastTime = 0;
-    }
+    lastTime = 0;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    requestRender();
   }
 
   function resize() {
@@ -160,7 +180,51 @@ export function mountSculpture(container, reducedMotion) {
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     draw();
+    setAvailable(true);
   }
+
+  function rotate(dx, dy) {
+    manuallyRotated = true;
+    yaw += dx;
+    pitch = THREE.MathUtils.clamp(pitch + dy, -1.35, 1.35);
+    requestRender();
+  }
+
+  stage.addEventListener('pointerdown', (event) => {
+    if (contextLost || drag || !event.isPrimary || event.button !== 0) return;
+    stage.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    stage.classList.add('dragging');
+    sync();
+  });
+  stage.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== drag?.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    if (dx || dy) rotate(dx * 0.011, dy * 0.011);
+  });
+  function stopDrag(event) {
+    if (event.pointerId !== drag?.id) return;
+    drag = undefined;
+    stage.classList.remove('dragging');
+    sync();
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    stage.addEventListener(event, stopDrag);
+  }
+
+  const keyboardRotation = new Map([
+    ['ArrowLeft', [-0.18, 0]], ['ArrowRight', [0.18, 0]],
+    ['ArrowUp', [0, -0.18]], ['ArrowDown', [0, 0.18]],
+  ]);
+  stage.addEventListener('keydown', (event) => {
+    const rotation = keyboardRotation.get(event.key);
+    if (!rotation || contextLost) return;
+    event.preventDefault();
+    rotate(...rotation);
+  });
 
   new ResizeObserver(resize).observe(container);
   new IntersectionObserver(([entry]) => {
@@ -169,22 +233,17 @@ export function mountSculpture(container, reducedMotion) {
   }).observe(stage);
   document.addEventListener('visibilitychange', sync);
   reducedMotion.addEventListener('change', sync);
-  if (!compact) {
-    stage.closest('.hero').addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      pointerX = 2 * event.clientX / window.innerWidth - 1;
-      pointerY = 2 * event.clientY / window.innerHeight - 1;
-    });
-    stage.closest('.hero').addEventListener('pointerleave', () => { pointerX = pointerY = 0; });
-  }
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     contextLost = true;
-    stage.classList.remove('rendered');
+    setAvailable(false);
     sync();
   });
   canvas.addEventListener('webglcontextrestored', () => {
     contextLost = false;
+    environment.dispose();
+    environment = makeStudio(renderer);
+    scene.environment = environment.texture;
     resize();
     sync();
   });

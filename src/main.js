@@ -15,81 +15,57 @@ try {
 const t = (key) => translations[language][key];
 const sections = Array.from(document.querySelectorAll('main > section'));
 const nav = byId('navigation');
-const rail = document.querySelector('.section-rail');
-const menu = document.querySelector('.menu-button');
-const links = [];
-const progress = document.querySelector('.page-progress');
-for (const section of sections) {
-  const primary = document.createElement('a');
-  const indicator = document.createElement('a');
-  primary.href = indicator.href = '#' + section.id;
-  primary.dataset.text = section.id;
-  indicator.dataset.label = section.id;
-  const label = document.createElement('span');
-  label.dataset.text = section.id;
-  label.setAttribute('aria-hidden', 'true');
-  indicator.append(label);
-  nav.append(primary);
-  rail.append(indicator);
-  links.push(primary, indicator);
-  const flare = document.createElement('div');
-  flare.className = 'scene-flare';
-  flare.setAttribute('aria-hidden', 'true');
-  section.append(flare);
+const main = byId('main');
+const terminal = byId('terminal');
+
+const links = sections.map((section) => {
+  const link = document.createElement('a');
+  link.href = '#' + section.id;
+  link.dataset.text = section.id;
+  nav.append(link);
+  return link;
+});
+
+let currentSection;
+function showSection({ focus = false } = {}) {
+  const section = sections.find(({ id }) => '#' + id === location.hash) ?? sections[0];
+  if (section !== currentSection) {
+    if (terminal.open) terminal.close();
+    for (const screen of sections) screen.hidden = screen !== section;
+    section.scrollTop = 0;
+    main.dataset.activeSection = section.id;
+    currentSection = section;
+    for (const link of links) {
+      if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  if (focus) {
+    const heading = byId(section.getAttribute('aria-labelledby'));
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
 }
 
-function showMenu(open) {
-  nav.classList.toggle('open', open);
-  menu.setAttribute('aria-expanded', String(open));
-  menu.dataset.label = open ? 'closeMenu' : 'openMenu';
-  menu.setAttribute('aria-label', t(menu.dataset.label));
-}
-menu.addEventListener('click', () => showMenu(!nav.classList.contains('open')));
-nav.addEventListener('click', (event) => {
-  if (event.target.closest('a')) showMenu(false);
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && nav.classList.contains('open')) {
-    showMenu(false);
-    menu.focus();
-  }
-});
-matchMedia('(max-width: 760px)').addEventListener('change', () => showMenu(false));
+function handleNavigation(event) {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-let currentSection = -1;
-let sectionFrame = 0;
-function highlight(index) {
-  if (index === currentSection) return;
-  const section = sections[index];
-  if (currentSection !== -1) {
-    delete sections[currentSection].dataset.arrival;
-    if (!reducedMotion.matches) section.dataset.arrival = index > currentSection ? 'forward' : 'reverse';
-  }
-  currentSection = index;
-  for (const link of links) {
-    if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+  if (link.hash === '#main') {
+    event.preventDefault();
+    showSection({ focus: true });
+  } else if (sections.some(({ id }) => '#' + id === link.hash)) {
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    showSection({ focus: true });
   }
 }
-function updateActiveSection() {
-  if (sectionFrame) return;
-  sectionFrame = requestAnimationFrame(() => {
-    sectionFrame = 0;
-    const readingLine = window.innerHeight * 0.36;
-    const active = sections.findLastIndex((section) => section.getBoundingClientRect().top <= readingLine);
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const completion = scrollable > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollable)) : 0;
-    progress.style.setProperty('--completion', completion);
-    const atBottom = scrollable > 0 && window.scrollY >= scrollable - 2;
-    highlight(atBottom ? sections.length - 1 : Math.max(active, 0));
-  });
-}
-window.addEventListener('scroll', updateActiveSection, { passive: true });
-window.addEventListener('resize', updateActiveSection);
-reducedMotion.addEventListener('change', () => {
-  for (const section of sections) delete section.dataset.arrival;
-});
-updateActiveSection();
+
+document.addEventListener('click', handleNavigation);
+window.addEventListener('popstate', () => showSection({ focus: true }));
+window.addEventListener('hashchange', () => showSection());
+showSection();
 
 for (const element of document.querySelectorAll('[data-brand]')) element.textContent = site.name;
 byId('personality-type').textContent = site.personality;
@@ -159,7 +135,6 @@ for (const button of document.querySelectorAll('[data-lang]')) {
 }
 applyLanguage();
 
-const terminal = byId('terminal');
 const trigger = document.querySelector('.terminal-trigger');
 const terminalInput = byId('terminal-input');
 const output = document.querySelector('.terminal-output');
@@ -168,7 +143,9 @@ trigger.addEventListener('click', () => {
   terminal.showModal();
   terminalInput.focus();
 });
-terminal.addEventListener('close', () => trigger.focus());
+terminal.addEventListener('close', () => {
+  if (currentSection.id === 'interests') trigger.focus();
+});
 document.querySelector('.terminal-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const command = terminalInput.value.trim().toLowerCase();
@@ -190,65 +167,6 @@ document.querySelector('.terminal-form').addEventListener('submit', (event) => {
   output.append(entry);
   output.scrollTop = output.scrollHeight;
 });
-
-const cursor = document.querySelector('.cursor');
-const desktopMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-let cursorFrame = 0;
-let targetX = 0;
-let targetY = 0;
-let x = 0;
-let y = 0;
-function followPointer() {
-  cursorFrame = 0;
-  x += (targetX - x) * 0.33;
-  y += (targetY - y) * 0.33;
-  cursor.style.transform = 'translate(' + (x - 15) + 'px,' + (y - 15) + 'px)';
-  if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.3) cursorFrame = requestAnimationFrame(followPointer);
-}
-function hidePointer() {
-  cursor.classList.remove('visible', 'pressed');
-  document.documentElement.classList.remove('custom-cursor');
-  cancelAnimationFrame(cursorFrame);
-  cursorFrame = 0;
-}
-document.addEventListener('pointermove', (event) => {
-  if (!desktopMotion.matches || event.pointerType !== 'mouse' || terminal.open || event.target.closest('input')) {
-    hidePointer();
-    return;
-  }
-  targetX = event.clientX;
-  targetY = event.clientY;
-  if (!cursor.classList.contains('visible')) {
-    x = targetX;
-    y = targetY;
-  }
-  cursor.classList.add('visible');
-  document.documentElement.classList.add('custom-cursor');
-  cursor.classList.toggle('interactive', Boolean(event.target.closest('a, button, .swipeable')));
-  if (!cursorFrame) cursorFrame = requestAnimationFrame(followPointer);
-});
-document.documentElement.addEventListener('pointerleave', hidePointer);
-window.addEventListener('blur', hidePointer);
-desktopMotion.addEventListener('change', hidePointer);
-document.addEventListener('pointerdown', () => cursor.classList.add('pressed'));
-document.addEventListener('pointerup', () => cursor.classList.remove('pressed'));
-trigger.addEventListener('click', hidePointer);
-
-if (!reducedMotion.matches) {
-  const reveal = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.remove('pending');
-      reveal.unobserve(entry.target);
-    }
-  }, { threshold: 0.1 });
-  for (const element of document.querySelectorAll('.reveal')) {
-    if (element.getBoundingClientRect().top < window.innerHeight) continue;
-    element.classList.add('pending');
-    reveal.observe(element);
-  }
-  document.addEventListener('focusin', (event) => event.target.closest('.reveal')?.classList.remove('pending'));
-}
 
 const sculpture = document.querySelector('.sculpture-canvas');
 import('./sculpture.js')

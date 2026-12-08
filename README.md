@@ -36,6 +36,6 @@ Put authorized track files and artwork under `public/media/`, then use paths suc
 3. Run **Deploy site to GitHub Pages** from the **Actions** tab if the first push ran before Pages was enabled. The workflow builds with `npm ci` and deploys `dist/`.
 4. Open the published URL shown by the successful deploy job.
 
-Vite uses a relative base and the navigation uses section anchors. A single build can serve from the domain root or a repository subpath.
+Vite uses a relative base. Hash links open individual screens and preserve browser history. A single build can serve from the domain root or a repository subpath.
 
-Manrope is bundled under the [SIL Open Font License](src/fonts/OFL-Manrope.txt).
+Inter is bundled under the [SIL Open Font License](src/fonts/OFL-Inter.txt).
