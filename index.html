@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="description" content="morb1d · Experimental music.">
+  <title>morb1d — Digital identity</title>
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip" href="#main" data-text="skip"></a>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="#hero" data-label="home">
+        <img src="./art/mark.svg" width="27" height="27" alt="">
+        <span data-brand></span>
+      </a>
+      <nav id="navigation" class="navigation" data-label="navigation"></nav>
+      <div class="header-actions">
+        <div class="languages" role="group" data-label="language">
+          <button type="button" lang="en" data-lang="en" aria-label="English">EN</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" lang="ru" data-lang="ru" aria-label="Русский">RU</button>
+        </div>
+        <button type="button" class="menu-button" aria-expanded="false" aria-controls="navigation" data-label="openMenu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="page-progress" aria-hidden="true"></div>
+  </header>
+
+  <nav class="section-rail" data-label="sectionNavigation"></nav>
+
+  <main id="main">
+    <section class="hero" id="hero" aria-labelledby="wordmark">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="shell hero-stage">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-light" aria-hidden="true"></span><span data-text="digitalIdentity"></span></p>
+          <h1 id="wordmark" data-brand></h1>
+          <p class="signature" data-text="signature"></p>
+        </div>
+        <div class="sculpture" aria-hidden="true">
+          <div class="sculpture-guides"><span>+</span><span>+</span><span>+</span><span>+</span></div>
+          <picture class="sculpture-fallback"><img src="./art/chrome.webp" alt="" width="720" height="720" fetchpriority="high"></picture>
+          <div class="sculpture-canvas"></div>
+        </div>
+        <a class="scroll-link" href="#identity"><span class="scroll-arrow" aria-hidden="true">↓</span><span data-text="scroll"></span></a>
+      </div>
+    </section>
+
+    <section class="section shell" id="identity" aria-labelledby="identity-title">
+      <div class="section-heading reveal">
+        <h2 id="identity-title" data-text="identityTitle"></h2>
+      </div>
+      <div class="identity-card reveal">
+        <span class="eyebrow" data-text="personality"></span>
+        <strong id="personality-type"></strong>
+        <div class="identity-card-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <p class="identity-note" id="personal-statement" hidden></p>
+      <blockquote class="identity-note" id="latin-quote" hidden></blockquote>
+    </section>
+
+    <section class="section shell" id="interests" aria-labelledby="interests-title">
+      <div class="section-heading reveal">
+        <h2 id="interests-title" data-text="interestsTitle"></h2>
+      </div>
+      <div class="interest-grid reveal">
+        <article class="interest-card sound-card">
+          <img src="./art/signal.webp" loading="lazy" decoding="async" alt="" width="840" height="640">
+          <div class="interest-copy"><h3 data-text="music"></h3><p data-text="musicInterest"></p></div>
+        </article>
+        <article class="interest-card linux-card">
+          <div class="interest-copy"><h3>Linux</h3><p data-text="linuxInterest"></p></div>
+          <button class="terminal-trigger" type="button" data-label="openTerminal" aria-haspopup="dialog"><span aria-hidden="true">&gt;_</span></button>
+        </article>
+        <article class="interest-card chess-card">
+          <div class="chess-art" aria-hidden="true"><span>♞</span></div>
+          <div class="interest-copy"><h3 data-text="chess"></h3><p data-text="chessInterest"></p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell music-section" id="music" aria-labelledby="music-title">
+      <div class="music-layout">
+        <div class="section-heading reveal">
+          <h2 id="music-title" data-text="musicTitle"></h2>
+          <p class="section-description" data-text="curated"></p>
+          <a class="text-link" id="own-music" hidden><span data-text="ownMusic"></span><span aria-hidden="true">↗</span></a>
+          <p class="text-link muted" id="own-music-empty"><span data-text="ownMusic"></span><span data-text="unavailable"></span></p>
+        </div>
+        <div class="player reveal" role="group" data-label="player" aria-describedby="gesture-hint">
+          <div class="record-stage">
+            <div class="record-slot">
+              <div class="record-disc" aria-hidden="true">
+                <svg class="record-type" viewBox="0 0 200 200">
+                  <defs><path id="label-circle" d="M100 178a78 78 0 1 1 0-156a78 78 0 1 1 0 156"/></defs>
+                  <text><textPath id="record-label" href="#label-circle" startOffset="25%" text-anchor="middle"></textPath></text>
+                </svg>
+              </div>
+            </div>
+            <div class="cover">
+              <div class="cover-art"></div>
+              <img id="track-cover" alt="" hidden>
+              <button id="play" class="play" type="button" data-label="play" hidden><span aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div class="player-caption" aria-live="polite">
+            <div><p id="track-name"></p><p id="track-artist"></p></div>
+            <span id="playback-time"></span>
+          </div>
+          <p class="gesture-hint" id="gesture-hint"></p>
+          <audio preload="none"></audio>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell connections" id="connections" aria-labelledby="connections-title">
+      <div class="section-heading reveal">
+        <h2 id="connections-title" data-text="connectionsTitle"></h2>
+      </div>
+      <div class="connections-panel reveal">
+        <ul class="socials"></ul>
+        <p class="closing-line" hidden></p>
+        <a class="back-top" href="#hero"><span data-text="backTop"></span><span aria-hidden="true">↑</span></a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="terminal" aria-labelledby="terminal-title">
+    <div class="terminal-bar">
+      <span class="status-light" aria-hidden="true"></span>
+      <strong id="terminal-title" data-text="terminal"></strong>
+      <form method="dialog"><button class="terminal-close" data-label="closeTerminal">×</button></form>
+    </div>
+    <div class="terminal-body">
+      <p data-text="terminalIntro"></p>
+      <pre class="terminal-output" role="log" tabindex="0" data-label="terminalOutput"></pre>
+      <form class="terminal-form">
+        <span aria-hidden="true">❯</span>
+        <input id="terminal-input" data-label="command" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </form>
+    </div>
+  </dialog>
+  <div class="cursor" aria-hidden="true"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
