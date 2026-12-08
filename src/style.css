@@ -110,7 +110,7 @@ main {
   overflow: clip;
   background: radial-gradient(ellipse at 86% 20%, #11233565, transparent 62%);
 }
-main[data-active-section="music"] { background: radial-gradient(ellipse at 73% 80%, #17324b69, transparent 65%) }
+main[data-active-section="music"] { background: radial-gradient(ellipse at 26% 32%, #17324b69, transparent 65%) }
 main::before {
   content: '';
   position: absolute;
@@ -175,7 +175,7 @@ main > section {
   position: absolute;
   z-index: -1;
   inset: 0;
-  opacity: .63;
+  pointer-events: none;
   background:
     radial-gradient(1px 1px at 71% 21%, #b3dfff 95%, transparent),
     radial-gradient(1px 1px at 48% 65%, #a8c6df 95%, transparent),
@@ -184,18 +184,45 @@ main > section {
     radial-gradient(1px 1px at 28% 22%, #6a8cad 95%, transparent),
     linear-gradient(#628ca215 1px, transparent 1px) center / 82px 82px,
     linear-gradient(90deg, #628ca215 1px, transparent 1px) center / 82px 82px;
-  mask-image: radial-gradient(ellipse at 63% 47%, #000 16%, transparent 75%);
+}
+.hero-grid::before {
+  content: '';
+  position: absolute;
+  inset: 5% 3% 12% 27%;
+  clip-path: polygon(18% 0, 100% 11%, 86% 76%, 46% 100%, 0 64%);
+  background:
+    linear-gradient(153deg, #162e4e67, #0d162097 48%, #24435b87),
+    repeating-linear-gradient(138deg, transparent 0 6px, #b2d8fa13 7px, transparent 8px 11px);
+}
+.hero-grid::after {
+  content: '';
+  position: absolute;
+  inset: 1% 0 0;
+  background:
+    linear-gradient(128deg, transparent 47%, #87bced50 47.1%, transparent 47.23%),
+    linear-gradient(161deg, transparent 73%, #6288ae46 73.1%, transparent 73.25%);
 }
 .hero-stage {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: clamp(16px, 2vw, 42px);
-  min-height: 100%;
-  padding-block: 24px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  height: 100%;
+  min-height: 300px;
+  padding-block: 12px;
 }
-.hero-copy { position: relative }
+.hero-label {
+  grid-area: 2 / 1 / 3 / 6;
+  align-self: center;
+  justify-self: start;
+  z-index: 1;
+}
+.hero-label::after {
+  content: '';
+  width: clamp(22px, 6vw, 102px);
+  height: 1px;
+  background: linear-gradient(90deg, #82b8de91, transparent);
+}
 .eyebrow, .text-link, .back-top, .gesture-hint, #playback-time {
   font: 500 11px/1.6 var(--mono);
   letter-spacing: .13em;
@@ -204,18 +231,36 @@ main > section {
 .eyebrow { color: var(--secondary); display: flex; align-items: center; gap: 11px }
 .status-light { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 12px #80caff85 }
 h1 {
-  margin: 10px 0 18px -.045em;
-  font-size: clamp(69px, 9.6vw, 172px);
-  line-height: 1.02;
-  letter-spacing: -.068em;
-  font-weight: 720;
+  grid-area: 4 / 1 / 7 / 10;
+  align-self: center;
+  justify-self: start;
+  z-index: 2;
+  margin-left: -.055em;
+  font-size: clamp(79px, 13vw, 232px);
+  line-height: .96;
+  letter-spacing: -.078em;
+  font-weight: 740;
   color: #eff5fb;
+  text-shadow: 0 6px 45px #040911ae;
+  pointer-events: none;
 }
-.signature { color: var(--blue); font-size: clamp(15px, 1.4vw, 22px); line-height: 1.5 }
+.signature {
+  grid-area: 9 / 2 / 11 / 6;
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+  padding: 8px 0 8px 15px;
+  border-left: 1px solid #78adce9e;
+  color: var(--blue);
+  font-size: clamp(15px, 1.4vw, 22px);
+  line-height: 1.4;
+}
 .sculpture {
+  grid-area: 1 / 4 / -1 / -1;
   position: relative;
+  align-self: center;
   justify-self: center;
-  width: min(100%, max(170px, calc(100dvh - var(--header) - 48px)), 830px);
+  width: min(100%, max(170px, calc(100dvh - var(--header) - 24px)), 880px);
   aspect-ratio: 1;
   user-select: none;
 }
@@ -223,10 +268,9 @@ h1 {
 .sculpture.dragging { cursor: grabbing }
 .sculpture-hint {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 0 0 auto;
   z-index: 1;
-  justify-self: center;
-  max-width: 100%;
+  max-width: min(85%, 330px);
   padding: 5px 12px;
   border-radius: 5px;
   background: #0a111ae6;
@@ -241,10 +285,11 @@ h1 {
 .sculpture-canvas canvas, .sculpture-fallback img { width: 100%; height: 100%; display: block }
 .sculpture-fallback { background: radial-gradient(ellipse, #294a6b45 0%, transparent 62%) }
 .sculpture.rendered .sculpture-fallback { visibility: hidden }
-.sculpture-guides { position: absolute; inset: 9%; display: grid; grid-template-columns: 1fr 1fr; align-content: space-between; justify-items: start; color: #6893b1a0; font: 13px var(--mono) }
+.sculpture-guides { position: absolute; inset: 7% 3% 9% 10%; display: grid; grid-template-columns: 1fr 1fr; align-content: space-between; justify-items: start; color: #6893b1a0; font: 13px var(--mono) }
 .sculpture-guides span:nth-child(even) { justify-self: end }
-.sculpture-guides::before, .sculpture-guides::after { content: ''; position: absolute; z-index: -1; inset: 4%; border: 1px solid #7faacc21; border-radius: 50% }
-.sculpture-guides::after { inset: 10%; border-style: dashed; opacity: .62 }
+.sculpture-guides::before, .sculpture-guides::after { content: ''; position: absolute; z-index: -1; inset: 11% 1%; border: 1px solid #7faacc21; border-radius: 50% }
+.sculpture-guides::before { transform: rotate(-24deg) }
+.sculpture-guides::after { inset: 12% 8%; border-style: dashed; opacity: .62 }
 .section { display: grid; align-content: safe center; padding-block: clamp(18px, 5dvh, 58px) }
 .section-heading h2 {
   font-size: clamp(36px, min(5.9vw, 10dvh), 92px);
@@ -255,9 +300,15 @@ h1 {
 }
 .section-heading { margin-bottom: clamp(16px, 4dvh, 44px) }
 .section-description { margin-top: 20px; color: var(--secondary); max-width: 31ch }
-.identity-note { color: var(--secondary); margin-top: 20px; max-width: 58ch }
+#identity {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(42px, 9dvh) minmax(20px, 4dvh) auto;
+}
+#identity .section-heading { grid-area: 1 / 1 / 3 / 8; position: relative; z-index: 1 }
+.identity-note { grid-column: 3 / -1; color: var(--secondary); margin-top: 20px; max-width: 58ch }
 blockquote.identity-note { font-style: italic }
 .identity-card {
+  grid-area: 2 / 3 / 4 / -1;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -268,10 +319,11 @@ blockquote.identity-note { font-style: italic }
   gap: 30px;
   border: 1px solid #2d4356;
   padding: clamp(24px, 5dvh, 68px);
-  background: radial-gradient(ellipse at 88% 146%, #224768, transparent 75%), #0b1118;
-  border-radius: 6px;
+  background: radial-gradient(ellipse at 26% 105%, #224768, transparent 77%), #0b1118;
+  border-radius: 2px 6px 6px;
 }
 .identity-card strong {
+  justify-self: end;
   font-size: clamp(58px, 10.1vw, 155px);
   letter-spacing: -.052em;
   color: var(--blue);
@@ -282,8 +334,8 @@ blockquote.identity-note { font-style: italic }
   z-index: -1;
   width: min(67%, 640px);
   aspect-ratio: 1;
-  right: -5%;
-  top: 50%;
+  left: -9%;
+  top: 59%;
   transform: translateY(-50%) rotate(-24deg);
   opacity: .8;
 }
@@ -299,30 +351,47 @@ blockquote.identity-note { font-style: italic }
 .identity-card-mark i:nth-child(2) { inset: 21% 0 }
 .identity-card-mark i:nth-child(3) { inset: 29% -5% }
 
-.interest-grid { display: grid; grid-template-columns: 1.45fr 1fr; grid-template-rows: 1fr 1fr; gap: 13px }
+#interests .section-heading { justify-self: end }
+.interest-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 14px repeat(2, minmax(124px, 18dvh)) 14px;
+  gap: 11px;
+}
 .interest-card { position: relative; isolation: isolate; overflow: hidden; min-height: clamp(124px, 20dvh, 230px); display: flex; align-items: end; padding: clamp(18px, 3dvh, 42px); background: var(--panel); border: 1px solid var(--line); border-radius: 6px }
 .interest-copy h3 { font-size: clamp(29px, 3.4vw, 57px); letter-spacing: -.042em; font-weight: 680; line-height: 1.08; margin-bottom: 9px }
 .interest-copy p { color: #b6c3d0; max-width: 35ch; font-size: 14px; line-height: 1.55 }
-.sound-card { grid-row: span 2 }
+.sound-card { grid-area: 1 / 1 / 4 / 8 }
 .sound-card img { position: absolute; width: 100%; height: 100%; object-fit: cover; inset: 0; z-index: -2 }
 .sound-card::after { position: absolute; content: ''; z-index: -1; inset: 0; background: linear-gradient(transparent 44%, #070b11 100%) }
 .sound-card h3 { font-size: clamp(39px, 5.3vw, 76px) }
-.linux-card { background: radial-gradient(ellipse at 110% 0%, #142e42, transparent 60%), var(--panel); padding-right: 75px }
+.linux-card { grid-area: 2 / 9 / 3 / -1; background: radial-gradient(ellipse at 110% 0%, #142e42, transparent 60%), var(--panel); padding-right: 75px }
 .terminal-trigger { position: absolute; top: 19px; right: 19px; min-width: 44px; height: 44px; display: grid; place-items: center; color: var(--blue); background: #101b25; border: 1px solid #2b4353; border-radius: 4px; font: 17px var(--mono); transition: background .25s }
 .terminal-trigger:hover { background: #1b3549 }
-.chess-card { background: radial-gradient(ellipse at right, #192e40, #0c1118 66%); padding-right: 27% }
+.chess-card { grid-area: 3 / 8 / 5 / 12; background: radial-gradient(ellipse at right, #192e40, #0c1118 66%); padding-right: 27% }
 .chess-art { width: 55%; height: 135%; position: absolute; z-index: -1; right: -3%; bottom: -20%; display: grid; place-items: center; isolation: isolate }
 .chess-art::before { content: ''; position: absolute; inset: 0 -12% -25%; z-index: -1; opacity: .45; transform: perspective(350px) rotateX(48deg) rotateZ(-27deg); background: repeating-conic-gradient(#82aac63d 0% 25%, transparent 0% 50%) 0 0/42px 42px; mask-image: radial-gradient(ellipse, #000 15%, transparent 71%) }
 .chess-art span { font: clamp(105px, 14vw, 230px)/1 'DejaVu Sans', serif; color: #87aabd; background: linear-gradient(120deg, #d0e6f4 12%, #84afcd 38%, #d2e8f4 50%, #304e65 69%, #92bdde 79%); background-clip: text; -webkit-text-fill-color: transparent; transform: rotate(-12deg); opacity: .86; filter: drop-shadow(4px 11px 9px #020508a0) }
 
-.music-layout { display: grid; grid-template-columns: 1fr minmax(0, 1fr); align-items: center; gap: clamp(34px, 5vw, 90px) }
-.music-layout .section-heading { margin: 0; position: relative; z-index: 1 }
+.music-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 24px);
+}
+.music-layout .section-heading {
+  grid-area: 1 / 8 / 2 / -1;
+  align-self: end;
+  margin: 0 0 clamp(16px, 7dvh, 80px);
+  position: relative;
+  z-index: 1;
+}
 .music-layout h2 { max-width: 11ch }
 .text-link, .back-top { display: inline-flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 15px; color: var(--blue); margin-top: 18px }
 .text-link.muted { color: var(--secondary); flex-wrap: wrap }
 .text-link.muted span:last-child { color: var(--secondary); font-size: 9px; border-left: 1px solid var(--line); padding-left: 10px; letter-spacing: .05em }
 a.text-link:hover, .back-top:hover { color: var(--ink) }
-.player { width: 100%; max-width: min(575px, max(240px, calc(100dvh - var(--header) - 116px))); justify-self: end; padding-left: min(28%, 143px) }
+.player { grid-area: 1 / 1 / 2 / 8; width: 100%; max-width: min(575px, max(240px, calc(100dvh - var(--header) - 116px))); justify-self: end; padding-left: min(28%, 143px) }
 .record-stage { position: relative; isolation: isolate; touch-action: pan-y pinch-zoom }
 .record-stage.swipeable { cursor: grab; user-select: none }
 .player.dragging .record-stage { cursor: grabbing }
@@ -364,7 +433,7 @@ a.text-link:hover, .back-top:hover { color: var(--ink) }
 .connections-panel {
   position: relative;
   isolation: isolate;
-  padding: clamp(19px, 4vw, 58px);
+  padding: clamp(19px, 3vw, 44px);
   border: 1px solid #2a4052;
   border-radius: 6px;
   background:
@@ -383,7 +452,10 @@ a.text-link:hover, .back-top:hover { color: var(--ink) }
   border-radius: inherit;
   pointer-events: none;
 }
-.socials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1.15vw, 19px); list-style: none; padding: 0; margin: 0 }
+.socials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: clamp(8px, 1.15vw, 19px); list-style: none; padding: 0; margin: 0 }
+.socials li:nth-child(2) { margin-top: clamp(12px, 4.5dvh, 58px) }
+.socials li:nth-child(3) { margin-top: clamp(6px, 1.5dvh, 22px) }
+.socials li:nth-child(4) { margin-top: clamp(18px, 6.5dvh, 75px) }
 .social {
   position: relative;
   display: grid;
@@ -488,36 +560,45 @@ dialog::backdrop { background: #030609bc; backdrop-filter: blur(5px) }
     overflow-wrap: anywhere;
   }
   .navigation a:focus-visible { outline-offset: -2px }
-  .hero-stage {
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
-    align-items: center;
-    gap: 12px;
-    padding-block: 16px;
+  .hero-stage { min-height: 270px; padding-block: 10px }
+  .hero-label { grid-area: 2 / 1 / 3 / -1 }
+  h1 {
+    grid-area: 6 / 1 / 9 / -1;
+    align-self: center;
+    font-size: clamp(63px, 19vw, 109px);
   }
-  .hero-copy { align-self: stretch }
-  h1 { font-size: clamp(62px, min(17vw, 13dvh), 105px); margin-block: 6px 6px }
-  .sculpture { width: min(100%, max(135px, calc(100dvh - var(--header) - var(--mobile-nav) - 173px)), 490px) }
+  .signature { grid-area: 9 / 2 / 11 / -1; align-self: center; padding-block: 5px }
+  .sculpture {
+    grid-area: 2 / 2 / 8 / -1;
+    width: min(100%, max(145px, calc(100dvh - var(--header) - var(--mobile-nav) - 152px)), 460px);
+    justify-self: end;
+  }
+  .sculpture-hint { inset: 0 0 auto auto; font-size: 11px; padding: 4px 7px }
   .hero-grid { background-size: auto, auto, auto, auto, auto, 55px 55px, 55px 55px }
+  .hero-grid::before { inset: 12% -20% 5% 3% }
   .section { padding-block: clamp(16px, 3dvh, 29px) }
   .music-layout { grid-template-columns: 1fr; gap: 12px }
-  .identity-card-mark { right: -11%; width: min(81%, 400px) }
-  .interest-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 8px }
-  .sound-card { grid-column: span 2; grid-row: auto; min-height: clamp(138px, 26dvh, 255px) }
-  .interest-card:not(.sound-card) { min-height: clamp(119px, 21dvh, 171px); padding: 12px }
+  .music-layout .section-heading { grid-area: 1 / 1 / 2 / 2; margin: 0 }
+  .identity-card-mark { left: -17%; width: min(81%, 400px) }
+  .interest-grid { grid-template-rows: auto auto; gap: 8px }
+  .sound-card { grid-area: 1 / 1 / 2 / 12; min-height: clamp(138px, 24dvh, 245px) }
+  .linux-card { grid-area: 2 / 2 / 3 / 7; margin-bottom: 12px }
+  .chess-card { grid-area: 2 / 7 / 3 / -1; margin-top: 12px }
+  .interest-card:not(.sound-card) { min-height: clamp(119px, 20dvh, 163px); padding: 12px }
   .interest-copy h3 { font-size: 27px; margin-bottom: 5px }
   .sound-card h3 { font-size: 35px }
   .interest-copy p { font-size: 13px; line-height: 1.4 }
   .terminal-trigger { top: 6px; right: 6px }
   .chess-art { width: 62%; height: 82%; right: 1%; top: -19%; opacity: .55 }
   .chess-art span { font-size: 105px }
-  .player { padding-left: 0; width: min(73%, max(138px, calc(100dvh - var(--header) - var(--mobile-nav) - 305px)), 355px); margin-right: 2% }
+  .player { grid-area: 2 / 1 / 3 / 2; padding-left: 0; width: min(73%, max(138px, calc(100dvh - var(--header) - var(--mobile-nav) - 305px)), 355px); margin-right: 2% }
   .player-caption { margin-top: 11px }
   .music-layout h2 { max-width: none }
   .music-layout .section-description { margin-top: 9px }
   .music-layout .text-link { margin-top: 4px }
   .socials { grid-template-columns: repeat(2, 1fr); gap: 8px }
+  .socials li:nth-child(n) { margin-top: 0 }
+  .socials li:nth-child(even) { margin-top: 9px }
   .social { min-height: clamp(86px, 17dvh, 136px); gap: 13px }
   .social svg { width: 27px; height: 27px }
   .back-top { margin-top: 14px }
