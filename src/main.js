@@ -26,10 +26,50 @@ const links = sections.map((section) => {
   return link;
 });
 
+function positionNavHighlight() {
+  const active = nav.querySelector('[aria-current="page"]');
+  if (!active) return;
+  nav.style.setProperty('--active-x', active.offsetLeft + 'px');
+  nav.style.setProperty('--active-y', active.offsetTop + 'px');
+  nav.style.setProperty('--active-width', active.offsetWidth + 'px');
+  nav.style.setProperty('--active-height', active.offsetHeight + 'px');
+  nav.classList.add('has-highlight');
+}
+
+const navSize = new ResizeObserver(positionNavHighlight);
+navSize.observe(nav);
+for (const link of links) navSize.observe(link);
+
 let currentSection;
+let pendingSection;
+let screenTransition;
+
+function focusHeading(section) {
+  const heading = byId(section.getAttribute('aria-labelledby'));
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
 function showSection({ focus = false } = {}) {
   const section = sections.find(({ id }) => '#' + id === location.hash) ?? sections[0];
-  if (section !== currentSection) {
+  if (section === pendingSection) return;
+  if (section === currentSection && !pendingSection) {
+    if (focus) focusHeading(section);
+    return;
+  }
+
+  screenTransition?.skipTransition();
+  screenTransition = undefined;
+  pendingSection = undefined;
+  if (section === currentSection) {
+    if (focus) focusHeading(section);
+    return;
+  }
+
+  const backwards = sections.indexOf(section) < sections.indexOf(currentSection);
+  main.dataset.direction = backwards ? 'backward' : 'forward';
+
+  function update() {
     if (terminal.open) terminal.close();
     for (const screen of sections) screen.hidden = screen !== section;
     section.scrollTop = 0;
@@ -39,13 +79,35 @@ function showSection({ focus = false } = {}) {
       if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
+    positionNavHighlight();
+    if (focus) focusHeading(section);
   }
-  if (focus) {
-    const heading = byId(section.getAttribute('aria-labelledby'));
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
+
+  if (!currentSection || reducedMotion.matches || terminal.open || document.hidden || !document.startViewTransition) {
+    main.dataset.transition = 'fade';
+    update();
+    return;
   }
+
+  main.dataset.transition = 'crossfade';
+  pendingSection = section;
+  const transition = document.startViewTransition(() => {
+    if (screenTransition !== transition) return;
+    pendingSection = undefined;
+    update();
+  });
+  screenTransition = transition;
+  // A capture can be skipped when a newer navigation arrives or the tab is hidden.
+  void transition.ready.catch(() => {});
+  function finish() {
+    if (screenTransition === transition) screenTransition = undefined;
+  }
+  void transition.finished.then(finish, finish);
 }
+
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) screenTransition?.skipTransition();
+});
 
 function handleNavigation(event) {
   const link = event.target.closest('a[href^="#"]');

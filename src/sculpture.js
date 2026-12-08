@@ -123,6 +123,8 @@ export function mountSculpture(container, reducedMotion) {
   let lastTime = 0;
   let yaw = -0.46;
   let pitch = 0.38;
+  let yawVelocity = 0;
+  let pitchVelocity = 0;
   let drag;
   let manuallyRotated = false;
 
@@ -147,8 +149,13 @@ export function mountSculpture(container, reducedMotion) {
     return inView && !document.hidden && !contextLost;
   }
 
-  function canIdle() {
-    return isVisible() && !reducedMotion.matches && !manuallyRotated && !drag;
+  function stopGlide() {
+    yawVelocity = 0;
+    pitchVelocity = 0;
+  }
+
+  function hasGlide() {
+    return Math.hypot(yawVelocity, pitchVelocity) > 0.025;
   }
 
   function requestRender() {
@@ -158,18 +165,31 @@ export function mountSculpture(container, reducedMotion) {
   function renderFrame(time) {
     frame = 0;
     if (!isVisible()) return;
-    if (canIdle()) {
-      if (lastTime) yaw += Math.min((time - lastTime) / 1000, 0.05) * 0.16;
-      lastTime = time;
-      requestRender();
+    const seconds = lastTime ? (time - lastTime) / 1000 : 0;
+    lastTime = time;
+    const animate = !drag && !reducedMotion.matches;
+    if (animate && !manuallyRotated) {
+      yaw += Math.min(seconds, 0.12) * 0.16;
+    } else if (animate && hasGlide()) {
+      // Integrate exponential damping so the final angle is consistent across refresh rates.
+      const decay = Math.exp(-8 * seconds);
+      const distance = (1 - decay) / 8;
+      yaw += yawVelocity * distance;
+      const nextPitch = pitch + pitchVelocity * distance;
+      pitch = THREE.MathUtils.clamp(nextPitch, -1.35, 1.35);
+      yawVelocity *= decay;
+      pitchVelocity = pitch === nextPitch ? pitchVelocity * decay : 0;
     }
     draw();
+    if (animate && (!manuallyRotated || hasGlide())) requestRender();
+    else lastTime = 0;
   }
 
   function sync() {
     lastTime = 0;
     cancelAnimationFrame(frame);
     frame = 0;
+    if (!isVisible() || reducedMotion.matches) stopGlide();
     requestRender();
   }
 
@@ -193,7 +213,14 @@ export function mountSculpture(container, reducedMotion) {
   stage.addEventListener('pointerdown', (event) => {
     if (contextLost || drag || !event.isPrimary || event.button !== 0) return;
     stage.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    stopGlide();
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      time: event.timeStamp,
+      interval: 16,
+    };
     stage.classList.add('dragging');
     sync();
   });
@@ -203,10 +230,24 @@ export function mountSculpture(container, reducedMotion) {
     const dy = event.clientY - drag.y;
     drag.x = event.clientX;
     drag.y = event.clientY;
-    if (dx || dy) rotate(dx * 0.011, dy * 0.011);
+    if (!dx && !dy) return;
+    const horizontal = dx * 0.011;
+    const vertical = dy * 0.011;
+    drag.interval = event.timeStamp - drag.time;
+    const elapsed = Math.max(0.008, drag.interval / 1000);
+    drag.time = event.timeStamp;
+    yawVelocity = THREE.MathUtils.lerp(yawVelocity, THREE.MathUtils.clamp(horizontal / elapsed, -5, 5), 0.52);
+    pitchVelocity = THREE.MathUtils.lerp(pitchVelocity, THREE.MathUtils.clamp(vertical / elapsed, -4, 4), 0.52);
+    rotate(horizontal, vertical);
   });
   function stopDrag(event) {
     if (event.pointerId !== drag?.id) return;
+    const wait = event.timeStamp - drag.time;
+    // Allow for sparse pointer samples before treating the release as a deliberate pause.
+    const extraPause = Math.max(0, wait - Math.min(drag.interval, 220));
+    const carry = event.type === 'pointerup' ? Math.max(0, 1 - extraPause / 120) : 0;
+    yawVelocity *= carry;
+    pitchVelocity *= carry;
     drag = undefined;
     stage.classList.remove('dragging');
     sync();
@@ -223,6 +264,7 @@ export function mountSculpture(container, reducedMotion) {
     const rotation = keyboardRotation.get(event.key);
     if (!rotation || contextLost) return;
     event.preventDefault();
+    stopGlide();
     rotate(...rotation);
   });
 

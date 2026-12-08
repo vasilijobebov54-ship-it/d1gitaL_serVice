@@ -24,6 +24,7 @@
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --gutter: clamp(24px, 6.1vw, 116px);
   --header: 74px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
   font: 400 16px/1.6 Inter, system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box }
@@ -57,6 +58,7 @@ p, h1, h2, h3, blockquote { margin: 0 }
 .brand { display: inline-flex; gap: 11px; align-items: center; justify-self: start; font-size: 19px; font-weight: 710; letter-spacing: -.035em }
 .brand img { display: block }
 .navigation {
+  position: relative;
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -66,6 +68,7 @@ p, h1, h2, h3, blockquote { margin: 0 }
   background: #0c1118;
 }
 .navigation a {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 36px;
@@ -75,18 +78,47 @@ p, h1, h2, h3, blockquote { margin: 0 }
   font-size: 13px;
   font-weight: 520;
   white-space: nowrap;
-  transition: background .2s, color .2s;
+  transition: background .26s, color .26s, transform .38s var(--ease-out);
 }
 .navigation a:hover { color: var(--ink); background: #121b26 }
-.navigation a[aria-current] { color: var(--ink); background: #182534; box-shadow: inset 0 0 0 1px #2b4359 }
+.navigation a:active { transform: scale(.96) }
+.navigation a[aria-current] { color: var(--ink) }
+.navigation.has-highlight a[aria-current] { background: transparent }
+.navigation.has-highlight::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--active-width);
+  height: var(--active-height);
+  border-radius: 8px;
+  background: linear-gradient(155deg, #25394c, #172432);
+  box-shadow: inset 0 0 0 1px #37536a, 0 2px 12px #05070c70;
+  transform: translate(var(--active-x), var(--active-y));
+  transition: transform .48s var(--ease-out), width .48s var(--ease-out), height .48s var(--ease-out);
+  pointer-events: none;
+}
 .header-actions { display: flex; justify-self: end; align-items: center }
 .languages { display: flex; align-items: center; gap: 3px; color: var(--secondary); font: 11px var(--mono) }
 .languages button { padding: 0; width: 41px; height: 44px; border: 0; background: none }
 .languages button[aria-pressed=true] { color: var(--blue); font-weight: 700 }
 .languages button:hover { color: var(--ink) }
 
-main { min-height: 0; background: radial-gradient(ellipse at 86% 20%, #11233565, transparent 62%) }
+main {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  overflow: clip;
+  background: radial-gradient(ellipse at 86% 20%, #11233565, transparent 62%);
+}
 main[data-active-section="music"] { background: radial-gradient(ellipse at 73% 80%, #17324b69, transparent 65%) }
+main::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  background: radial-gradient(ellipse at 62% 53%, #315c8133, transparent 58%);
+  pointer-events: none;
+}
 main > section {
   position: relative;
   isolation: isolate;
@@ -96,10 +128,39 @@ main > section {
   scrollbar-width: thin;
 }
 @media (prefers-reduced-motion: no-preference) {
-  main > section:not([hidden]) { animation: screen-enter .3s ease-out both }
-  @keyframes screen-enter {
-    from { opacity: .5 }
-    to { opacity: 1 }
+  :root { view-transition-name: none }
+  main { view-transition-name: site-screen }
+  main[data-transition="fade"] > section:not([hidden]) { animation: screen-fade .62s var(--ease-out) both }
+  main[data-direction="backward"] { --entry-x: -24px }
+  ::view-transition { pointer-events: none; overflow: clip }
+  ::view-transition-group(site-screen) { animation-duration: .72s }
+  ::view-transition-old(site-screen) {
+    animation: screen-out .5s ease-in-out both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(site-screen) {
+    animation: screen-in .72s var(--ease-out) both;
+    mix-blend-mode: normal;
+  }
+  :root:has(main[data-direction="backward"]) {
+    --entry-x: -26px;
+    --exit-x: 19px;
+  }
+  main::before { animation: ambient-drift 13s ease-in-out infinite alternate }
+  @keyframes screen-fade {
+    from { opacity: 0; transform: translateX(var(--entry-x, 24px)) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes screen-out {
+    to { opacity: 0; transform: translateX(var(--exit-x, -19px)) scale(.985); filter: blur(var(--screen-blur, 5px)) }
+  }
+  @keyframes screen-in {
+    from { opacity: 0; transform: translateX(var(--entry-x, 26px)) scale(1.012); filter: blur(var(--screen-blur, 6px)) }
+    to { opacity: 1; transform: none; filter: none }
+  }
+  @keyframes ambient-drift {
+    from { transform: translate3d(-6%, 2%, 0) scale(.93); opacity: .46 }
+    to { transform: translate3d(6%, -4%, 0) scale(1.12); opacity: .86 }
   }
 }
 
@@ -173,7 +234,9 @@ h1 {
   text-align: center;
   font-size: 12px;
   pointer-events: none;
+  transition: opacity .32s, transform .4s var(--ease-out);
 }
+.sculpture.dragging .sculpture-hint { opacity: .4; transform: translateY(3px) }
 .sculpture-canvas, .sculpture-fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
 .sculpture-canvas canvas, .sculpture-fallback img { width: 100%; height: 100%; display: block }
 .sculpture-fallback { background: radial-gradient(ellipse, #294a6b45 0%, transparent 62%) }
@@ -363,6 +426,33 @@ dialog::backdrop { background: #030609bc; backdrop-filter: blur(5px) }
 .terminal-output { max-height: 34vh; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--secondary); font: inherit }
 .terminal-form { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #40596c; color: var(--blue) }
 .terminal-form input { flex: 1; min-width: 0; width: 100%; padding: 8px 0; border: 0; background: none; outline-offset: 2px; font-size: 16px }
+@media (prefers-reduced-motion: no-preference) {
+  .sculpture-guides::after { animation: orbit 42s linear infinite }
+  .identity-card-mark { animation: identity-orbit 14s ease-in-out infinite alternate }
+  dialog[open] { animation: terminal-in .47s var(--ease-out) both }
+  dialog[open]::backdrop { animation: backdrop-in .38s ease-out both }
+  @keyframes orbit {
+    to { transform: rotate(360deg) }
+  }
+  @keyframes identity-orbit {
+    from { transform: translateY(-53%) rotate(-26deg) }
+    to { transform: translateY(-46%) rotate(-17deg) scale(1.055) }
+  }
+  @keyframes terminal-in {
+    from { opacity: 0; transform: translateY(15px) scale(.975) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes backdrop-in {
+    from { opacity: 0 }
+    to { opacity: 1 }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sound-card img { transition: transform .85s var(--ease-out) }
+  .sound-card:hover img { transform: scale(1.045) }
+  .social svg { transition: transform .5s var(--ease-out) }
+  .social:hover svg { transform: translateY(-3px) }
+}
 @media (max-width: 900px) {
   .linux-card { padding-right: 68px }
   .chess-card { padding-right: 24% }
@@ -370,6 +460,7 @@ dialog::backdrop { background: #030609bc; backdrop-filter: blur(5px) }
 @media (max-width: 760px) {
   :root {
     --header: 60px;
+    --screen-blur: 1.5px;
     --mobile-nav: calc(57px + env(safe-area-inset-bottom));
     --gutter: clamp(16px, 5vw, 34px);
   }
